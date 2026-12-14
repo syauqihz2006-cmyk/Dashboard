@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Kinerja Penjualan Furniture</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js & DataLabels Plugin -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+
+  <style>
+    :root {
+      --bg-page: #F6F1E9;
+      --bg-surface: #FFFFFF;
+      --bg-soft: #FBF8F3;
+      --bg-accent-soft: #F3E8DC;
+      --border-warm: #E6DACB;
+      --text-primary: #2F241D;
+      --text-secondary: #6E5D52;
+      --text-muted: #9A887B;
+      --accent-primary: #C46A4A;
+      --accent-primary-dark: #A55235;
+      --accent-secondary: #D99B43;
+      --accent-olive: #6F8268;
+      --accent-espresso: #5A4335;
+      --shadow-card: 0 4px 14px rgba(74, 52, 38, 0.06);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-page);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: var(--text-primary);
+      overflow-x: auto;
+      overflow-y: auto;
+    }
+
+    .stage {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    /* Landscape 16:9 Container */
+    .dashboard-frame {
+      width: 100%;
+      max-width: 1440px;
+      aspect-ratio: 16 / 9;
+      min-width: 1024px;
+      min-height: 576px;
+      background: linear-gradient(160deg, #FCF9F4 0%, #F4ECE1 100%);
+      border: 1px solid var(--border-warm);
+      border-radius: 18px;
+      box-shadow: 0 12px 36px rgba(64, 44, 30, 0.10);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-warm);
+      flex-shrink: 0;
+      gap: 12px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #C46A4A 0%, #D99B43 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 16px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(196, 106, 74, 0.25);
+    }
+
+    .header-title-wrap {
+      min-width: 0;
+    }
+
+    .header h1 {
+      font-size: clamp(18px, 1.55vw, 22px);
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .header-subtitle {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-warm);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #6F8268;
+    }
+
+    .status-dot.demo {
+      background: #D99B43;
+    }
+
+    .status-dot.error {
+      background: #C94A4A;
+    }
+
+    .btn-refresh {
+      border: 1px solid var(--border-warm);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-refresh:hover {
+      background: var(--bg-accent-soft);
+      border-color: #D6C3AE;
+    }
+
+    /* Main Workspace: Sidebar Slicers + Right Content */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 14px;
+    }
+
+    /* Left Sidebar (Slicers) */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .slicer-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .slicer-card.bulan-slicer {
+      flex: 0 0 auto;
+    }
+
+    .slicer-card.kota-slicer {
+      flex: 1;
+      min-height: 0;
+    }
+
+    .slicer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 6px;
+    }
+
+    .slicer-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .slicer-clear {
+      border: none;
+      background: transparent;
+      color: var(--accent-primary);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+
+    .slicer-clear:hover {
+      background: var(--bg-accent-soft);
+    }
+
+    /* Month Slicer Grid */
+    .bulan-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .slicer-btn {
+      border: 1px solid var(--border-warm);
+      background: var(--bg-soft);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 8px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.14s ease;
+      user-select: none;
+    }
+
+    .slicer-btn:hover {
+      background: var(--bg-accent-soft);
+      border-color: #D3BC9F;
+    }
+
+    .slicer-btn.active {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(196, 106, 74, 0.28);
+    }
+
+    /* City Slicer List */
+    .kota-search {
+      width: 100%;
+      padding: 6px 9px;
+      margin-bottom: 8px;
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-sm);
+      background: var(--bg-soft);
+      font-family: inherit;
+      font-size: 11.5px;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .kota-search:focus {
+      border-color: var(--accent-primary);
+      background: #FFFFFF;
+    }
+
+    .kota-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-right: 4px;
+    }
+
+    .kota-list::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .kota-list::-webkit-scrollbar-track {
+      background: #F4ECE1;
+      border-radius: 999px;
+    }
+
+    .kota-list::-webkit-scrollbar-thumb {
+      background: #D4C3B0;
+      border-radius: 999px;
+    }
+
+    .kota-btn {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--border-warm);
+      background: var(--bg-soft);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 6px 9px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.14s ease;
+      line-height: 1.25;
+      flex-shrink: 0;
+    }
+
+    .kota-btn:hover {
+      background: var(--bg-accent-soft);
+      border-color: #D3BC9F;
+    }
+
+    .kota-btn.active {
+      background: var(--accent-espresso);
+      border-color: var(--accent-espresso);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    /* Right Main Content */
+    .main-content {
+      display: grid;
+      grid-template-rows: auto 1fr 1fr;
+      gap: 12px;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    /* Scorecards Row */
+    .scorecards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .scorecard {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .scorecard::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--accent-primary);
+    }
+
+    .scorecard.profit::before {
+      background: var(--accent-olive);
+    }
+
+    .scorecard.orders::before {
+      background: var(--accent-secondary);
+    }
+
+    .scorecard-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 5px;
+    }
+
+    .scorecard-value {
+      font-size: clamp(17px, 1.65vw, 24px);
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: visible;
+    }
+
+    .scorecard-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Charts Rows */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 12px;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .charts-row.bottom-row {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .chart-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 12px 14px 10px 14px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .chart-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+      flex-shrink: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chart-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+    }
+
+    .chart-wrap canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="dashboard-frame">
+      <!-- Header -->
+      <header class="header">
+        <div class="header-left">
+          <div class="brand-badge">FN</div>
+          <div class="header-title-wrap">
+            <h1>Dashboard Kinerja Penjualan Furniture</h1>
+            <div class="header-subtitle" id="filterSummary">Menampilkan seluruh periode (Jan–Jun) &amp; seluruh Kota/Kab Pelanggan</div>
+          </div>
+        </div>
+        <div class="header-right">
+          <div class="status-pill" id="statusPill">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="statusText">Memuat data...</span>
+          </div>
+          <button class="btn-refresh" id="btnRefresh" type="button" title="Muat ulang data terbaru dari Google Sheets">
+            &#x21bb; Refresh Data
+          </button>
+        </div>
+      </header>
+
+      <!-- Workspace -->
+      <div class="workspace">
+        <!-- Left Sidebar: Slicers -->
+        <aside class="sidebar">
+          <!-- Slicer 1: Bulan -->
+          <section class="slicer-card bulan-slicer">
+            <div class="slicer-header">
+              <span class="slicer-title">Bulan</span>
+              <button class="slicer-clear" id="clearBulan" type="button">Reset</button>
+            </div>
+            <div class="bulan-grid" id="bulanContainer"></div>
+          </section>
+
+          <!-- Slicer 2: Kota/Kab Pelanggan -->
+          <section class="slicer-card kota-slicer">
+            <div class="slicer-header">
+              <span class="slicer-title">Kota/Kab Pelanggan</span>
+              <button class="slicer-clear" id="clearKota" type="button">Reset</button>
+            </div>
+            <input
+              type="text"
+              id="kotaSearch"
+              class="kota-search"
+              placeholder="Cari kota/kab..."
+              autocomplete="off"
+            />
+            <div class="kota-list" id="kotaContainer"></div>
+          </section>
+        </aside>
+
+        <!-- Right Content: Scorecards + 4 Charts -->
+        <main class="main-content">
+          <!-- Row 1: Scorecards -->
+          <section class="scorecards-grid">
+            <div class="scorecard sales">
+              <div class="scorecard-label">Total Penjualan</div>
+              <div class="scorecard-value" id="kpiPenjualan">Rp 0</div>
+              <div class="scorecard-meta" id="kpiPenjualanMeta">0 transaksi tercatat</div>
+            </div>
+            <div class="scorecard profit">
+              <div class="scorecard-label">Total Laba Kotor</div>
+              <div class="scorecard-value" id="kpiLaba">Rp 0</div>
+              <div class="scorecard-meta" id="kpiLabaMeta">Margin 0,0%</div>
+            </div>
+            <div class="scorecard orders">
+              <div class="scorecard-label">Jumlah Order</div>
+              <div class="scorecard-value" id="kpiOrder">0</div>
+              <div class="scorecard-meta" id="kpiOrderMeta">Rata-rata 0 unit / transaksi</div>
+            </div>
+          </section>
+
+          <!-- Row 2: Column Chart & Horizontal Bar Chart -->
+          <section class="charts-row">
+            <div class="chart-card">
+              <div class="chart-title">Total Penjualan Setiap Bulan</div>
+              <div class="chart-wrap">
+                <canvas id="chartBulan"></canvas>
+              </div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-title">Top 3 Kategori Produk Terlaris</div>
+              <div class="chart-wrap">
+                <canvas id="chartKategori"></canvas>
+              </div>
+            </div>
+          </section>
+
+          <!-- Row 3: Pie Chart & Doughnut Chart -->
+          <section class="charts-row bottom-row">
+            <div class="chart-card">
+              <div class="chart-title">Penjualan Sesuai Provinsi Pelanggan</div>
+              <div class="chart-wrap">
+                <canvas id="chartProvinsi"></canvas>
+              </div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-title">Jasa Pengiriman Paling Banyak Dipilih Pelanggan</div>
+              <div class="chart-wrap">
+                <canvas id="chartPengiriman"></canvas>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. KONFIGURASI GOOGLE SHEETS CSV URL
+    // =========================================================================
+    // Ganti nilai di bawah ini dengan URL hasil "Publish to web -> CSV" dari Google Sheets Anda.
+    // Contoh: 'https://docs.google.com/spreadsheets/d/e/2PACX-xxxx/pub?output=csv'
+    const CSV_URL = 'PASTE_URL_CSV_GOOGLE_SHEET_DISINI';
+
+    // Urutan bulan standar Jan sampai Jun
+    const MONTH_ORDER = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'];
+
+    // Normalisasi nama bulan (misal "May" -> "Mei", "January" -> "Jan")
+    function normalizeMonth(raw) {
+      if (!raw) return '';
+      const s = String(raw).trim().toLowerCase();
+      const map = {
+        'jan': 'Jan', 'januari': 'Jan', 'january': 'Jan',
+        'feb': 'Feb', 'februari': 'Feb', 'february': 'Feb',
+        'mar': 'Mar', 'maret': 'Mar', 'march': 'Mar',
+        'apr': 'Apr', 'april': 'Apr',
+        'mei': 'Mei', 'may': 'Mei',
+        'jun': 'Jun', 'juni': 'Jun', 'june': 'Jun'
+      };
+      return map[s] || String(raw).trim();
+    }
+
+    // =========================================================================
+    // 2. FUNGSI PARSE ANGKA (100% AKURAT UNTUK FORMAT "Rp 231,432,851,810")
+    // =========================================================================
+    function parseNum(val) {
+      if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+      if (val === null || val === undefined) return 0;
+
+      // 1. Menghilangkan string "Rp" dan spasi
+      let cleaned = String(val).replace(/Rp/gi, '').replace(/\s+/g, '');
+
+      // 2. Menghapus semua tanda koma (,) yang bertindak sebagai pemisah ribuan
+      cleaned = cleaned.replace(/,/g, '');
+
+      // Bersihkan karakter lain non-angka (kecuali titik desimal & tanda minus)
+      cleaned = cleaned.replace(/[^0-9.-]/g, '');
+
+      // 3. Mengubah hasilnya menjadi tipe data angka (parseFloat / Number)
+      const num = parseFloat(cleaned);
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    // =========================================================================
+    // 3. FORMATTER RUPIAH & ANGKA RINGKAS
+    // =========================================================================
+    function formatRupiah(num) {
+      return 'Rp ' + Math.round(num).toLocaleString('id-ID');
+    }
+
+    function formatInteger(num) {
+      return Math.round(num).toLocaleString('id-ID');
+    }
+
+    function formatCompactRupiah(num) {
+      const abs = Math.abs(num);
+      const sign = num < 0 ? '-' : '';
+      if (abs >= 1e12) {
+        return sign + 'Rp ' + (abs / 1e12).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' T';
+      }
+      if (abs >= 1e9) {
+        return sign + 'Rp ' + (abs / 1e9).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' M';
+      }
+      if (abs >= 1e6) {
+        return sign + 'Rp ' + (abs / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' Jt';
+      }
+      if (abs >= 1e3) {
+        return sign + 'Rp ' + (abs / 1e3).toLocaleString('id-ID', { maximumFractionDigits: 0 }) + ' Rb';
+      }
+      return sign + 'Rp ' + Math.round(abs).toLocaleString('id-ID');
+    }
+
+    // =========================================================================
+    // 4. PARSER CSV RFC-4180 (AMAN UNTUK ANGKA BERKOMA DI DALAM TANDA KUTIP)
+    // =========================================================================
+    function parseCSV(text) {
+      const cleanText = text.replace(/^\uFEFF/, ''); // Hapus UTF-8 BOM jika ada
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < cleanText.length; i++) {
+        const c = cleanText[i];
+        const next = cleanText[i + 1];
+
+        if (inQuotes) {
+          if (c === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (c === '"') {
+            inQuotes = false;
+          } else {
+            field += c;
+          }
+        } else {
+          if (c === '"') {
+            inQuotes = true;
+          } else if (c === ',') {
+            row.push(field);
+            field = '';
+          } else if (c === '\r' && next === '\n') {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = '';
+            i++;
+          } else if (c === '\n' || c === '\r') {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = '';
+          } else {
+            field += c;
+          }
+        }
+      }
+
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        rows.push(row);
+      }
+
+      if (rows.length < 2) return [];
+
+      const headers = rows[0].map((h) => h.trim());
+      const records = [];
+
+      for (let r = 1; r < rows.length; r++) {
+        const cols = rows[r];
+        if (!cols || cols.every((cell) => !String(cell).trim())) continue;
+
+        const obj = {};
+        for (let c = 0; c < headers.length; c++) {
+          obj[headers[c]] = cols[c] !== undefined ? String(cols[c]).trim() : '';
+        }
+
+        const totalPenjualan = parseNum(obj['Total Penjualan']);
+        const labaKotor = parseNum(obj['Laba Kotor']);
+        const jumlahOrder = parseNum(obj['Jumlah Order']);
+
+        records.push({
+          bulan: normalizeMonth(obj['Bulan']),
+          kategori: obj['Kategori Produk'] || 'Lainnya',
+          provinsi: obj['Provinsi Pelanggan'] || 'Lainnya',
+          kota: obj['Kota/Kab Pelanggan'] || 'Lainnya',
+          pengiriman: obj['Jasa Pengiriman'] || 'Lainnya',
+          totalPenjualan,
+          labaKotor,
+          jumlahOrder
+        });
+      }
+
+      return records;
+    }
+
+    // =========================================================================
+    // 5. DATA PREVIEW (HANYA DIPAKAI JIKA CSV_URL BELUM DIISI)
+    // =========================================================================
+    function generateDemoData() {
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'];
+      const categories = [
+        { name: 'Sofa', price: 20282500 },
+        { name: 'Lemari Pakaian', price: 3499000 },
+        { name: 'Meja Rias', price: 4000000 },
+        { name: 'Kasur', price: 2047000 },
+        { name: 'Meja Makan', price: 1999000 },
+        { name: 'Meja Kerja', price: 2329000 },
+        { name: 'Karpet', price: 1049000 }
+      ];
+      const regions = [
+        { prov: 'Jawa Barat', kota: 'Kota Bandung', kurir: 'Lalamove' },
+        { prov: 'Jawa Barat', kota: 'Kota Bekasi', kurir: 'Pos Indonesia' },
+        { prov: 'Jawa Barat', kota: 'Kota Bogor', kurir: 'SNG Logistic' },
+        { prov: 'Jawa Barat', kota: 'Kota Depok', kurir: 'Pos Indonesia' },
+        { prov: 'Jawa Barat', kota: 'Kota Cirebon', kurir: 'SNG Logistic' },
+        { prov: 'Jawa Barat', kota: 'Kab. Garut', kurir: 'J&T Cargo' },
+        { prov: 'DKI Jakarta', kota: 'Kota Administrasi Jakarta Selatan', kurir: 'J&T Cargo' },
+        { prov: 'DKI Jakarta', kota: 'Kota Administrasi Jakarta Utara', kurir: 'J&T Cargo' },
+        { prov: 'DKI Jakarta', kota: 'Kota Administrasi Jakarta Pusat', kurir: 'J&T Cargo' },
+        { prov: 'DKI Jakarta', kota: 'Kota Administrasi Jakarta Timur', kurir: 'Pos Indonesia' },
+        { prov: 'DKI Jakarta', kota: 'Kota Administrasi Jakarta Barat', kurir: 'Pos Indonesia' },
+        { prov: 'Banten', kota: 'Kota Tangerang Selatan', kurir: 'SNG Logistic' },
+        { prov: 'Banten', kota: 'Kota Tangerang', kurir: 'SNG Logistic' },
+        { prov: 'Banten', kota: 'Kota Serang', kurir: 'SNG Logistic' },
+        { prov: 'Banten', kota: 'Kota Cilegon', kurir: 'SNG Logistic' }
+      ];
+
+      const demo = [];
+      let seed = 42;
+      const rand = () => {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      };
+
+      months.forEach((m, mi) => {
+        const monthFactor = 0.85 + mi * 0.06;
+        for (let i = 0; i < 180; i++) {
+          const cat = categories[Math.floor(rand() * categories.length)];
+          const reg = regions[Math.floor(rand() * regions.length)];
+          const qty = Math.max(1, Math.round((1 + rand() * 11) * monthFactor));
+          const sales = cat.price * qty;
+          const profit = Math.round(sales * 0.2);
+          demo.push({
+            bulan: m,
+            kategori: cat.name,
+            provinsi: reg.prov,
+            kota: reg.kota,
+            pengiriman: reg.kurir,
+            totalPenjualan: sales,
+            labaKotor: profit,
+            jumlahOrder: qty
+          });
+        }
+      });
+      return demo;
+    }
+
+    // =========================================================================
+    // 6. STATE & CHART INSTANCES
+    // =========================================================================
+    let allData = [];
+    const selectedMonths = new Set();
+    const selectedCities = new Set();
+    let citySearchQuery = '';
+
+    let chartBulan = null;
+    let chartKategori = null;
+    let chartProvinsi = null;
+    let chartPengiriman = null;
+
+    Chart.register(ChartDataLabels);
+
+    const WARM_PALETTE = [
+      '#C46A4A', // Terracotta
+      '#D99B43', // Warm Amber
+      '#6F8268', // Sage Olive
+      '#8C5E45', // Chestnut
+      '#E2B887', // Warm Sand
+      '#5A4335'  // Espresso
+    ];
+
+    function setStatus(type, text) {
+      const dot = document.getElementById('statusDot');
+      const label = document.getElementById('statusText');
+      dot.className = 'status-dot' + (type === 'demo' ? ' demo' : type === 'error' ? ' error' : '');
+      label.textContent = text;
+    }
+
+    // =========================================================================
+    // 7. RENDER SLICERS
+    // =========================================================================
+    function renderMonthSlicer() {
+      const container = document.getElementById('bulanContainer');
+      container.innerHTML = '';
+
+      MONTH_ORDER.forEach((m) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'slicer-btn' + (selectedMonths.has(m) ? ' active' : '');
+        btn.textContent = m;
+        btn.addEventListener('click', () => {
+          if (selectedMonths.has(m)) {
+            selectedMonths.delete(m);
+          } else {
+            selectedMonths.add(m);
+          }
+          renderMonthSlicer();
+          updateDashboard();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderCitySlicer() {
+      const container = document.getElementById('kotaContainer');
+      container.innerHTML = '';
+
+      const uniqueCities = Array.from(new Set(allData.map((d) => d.kota).filter(Boolean)))
+        .sort((a, b) => a.localeCompare(b, 'id'));
+
+      const q = citySearchQuery.trim().toLowerCase();
+      const visibleCities = q
+        ? uniqueCities.filter((c) => c.toLowerCase().includes(q))
+        : uniqueCities;
+
+      visibleCities.forEach((city) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'kota-btn' + (selectedCities.has(city) ? ' active' : '');
+        btn.textContent = city;
+        btn.addEventListener('click', () => {
+          if (selectedCities.has(city)) {
+            selectedCities.delete(city);
+          } else {
+            selectedCities.add(city);
+          }
+          renderCitySlicer();
+          updateDashboard();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    // =========================================================================
+    // 8. FILTER & AGGREGATION
+    // =========================================================================
+    function getFilteredData() {
+      return allData.filter((d) => {
+        const matchMonth = selectedMonths.size === 0 || selectedMonths.has(d.bulan);
+        const matchCity = selectedCities.size === 0 || selectedCities.has(d.kota);
+        return matchMonth && matchCity;
+      });
+    }
+
+    function updateFilterSummary() {
+      const mText = selectedMonths.size === 0
+        ? 'Seluruh Bulan (Jan–Jun)'
+        : 'Bulan: ' + MONTH_ORDER.filter((m) => selectedMonths.has(m)).join(', ');
+
+      const cText = selectedCities.size === 0
+        ? 'Seluruh Kota/Kab Pelanggan'
+        : selectedCities.size <= 2
+          ? 'Wilayah: ' + Array.from(selectedCities).join(', ')
+          : 'Wilayah: ' + selectedCities.size + ' Kota/Kab dipilih';
+
+      document.getElementById('filterSummary').textContent = mText + '  •  ' + cText;
+    }
+
+    function updateDashboard() {
+      const data = getFilteredData();
+      updateFilterSummary();
+
+      // 1. Scorecards
+      let totalPenjualan = 0;
+      let totalLaba = 0;
+      let totalOrder = 0;
+
+      for (let i = 0; i < data.length; i++) {
+        totalPenjualan += data[i].totalPenjualan;
+        totalLaba += data[i].labaKotor;
+        totalOrder += data[i].jumlahOrder;
+      }
+
+      document.getElementById('kpiPenjualan').textContent = formatRupiah(totalPenjualan);
+      document.getElementById('kpiPenjualanMeta').textContent = formatInteger(data.length) + ' transaksi tercatat';
+
+      document.getElementById('kpiLaba').textContent = formatRupiah(totalLaba);
+      const marginPct = totalPenjualan > 0 ? ((totalLaba / totalPenjualan) * 100).toFixed(1).replace('.', ',') : '0,0';
+      document.getElementById('kpiLabaMeta').textContent = 'Margin laba kotor ' + marginPct + '%';
+
+      document.getElementById('kpiOrder').textContent = formatInteger(totalOrder);
+      const avgOrder = data.length > 0 ? (totalOrder / data.length).toFixed(1).replace('.', ',') : '0,0';
+      document.getElementById('kpiOrderMeta').textContent = 'Rata-rata ' + avgOrder + ' unit / transaksi';
+
+      // 2. Aggregasi Total Penjualan Setiap Bulan (Jan - Jun)
+      const monthTotals = MONTH_ORDER.map((m) => {
+        let sum = 0;
+        for (let i = 0; i < data.length; i++) {
+          if (data[i].bulan === m) sum += data[i].totalPenjualan;
+        }
+        return sum;
+      });
+      renderMonthChart(MONTH_ORDER, monthTotals);
+
+      // 3. Aggregasi Top 3 Kategori Produk Terlaris (by Total Penjualan)
+      const catMap = new Map();
+      for (let i = 0; i < data.length; i++) {
+        const k = data[i].kategori;
+        catMap.set(k, (catMap.get(k) || 0) + data[i].totalPenjualan);
+      }
+      const top3Cat = Array.from(catMap.entries())
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3);
+      renderCategoryChart(
+        top3Cat.map((x) => x[0]),
+        top3Cat.map((x) => x[1])
+      );
+
+      // 4. Aggregasi Penjualan Sesuai Provinsi Pelanggan
+      const provMap = new Map();
+      for (let i = 0; i < data.length; i++) {
+        const p = data[i].provinsi;
+        provMap.set(p, (provMap.get(p) || 0) + data[i].totalPenjualan);
+      }
+      const provEntries = Array.from(provMap.entries()).sort((a, b) => b[1] - a[1]);
+      renderProvinceChart(
+        provEntries.map((x) => x[0]),
+        provEntries.map((x) => x[1])
+      );
+
+      // 5. Aggregasi Jasa Pengiriman (Jasa Pengiriman & Total Penjualan)
+      const shipMap = new Map();
+      for (let i = 0; i < data.length; i++) {
+        const s = data[i].pengiriman;
+        shipMap.set(s, (shipMap.get(s) || 0) + data[i].totalPenjualan);
+      }
+      const shipEntries = Array.from(shipMap.entries()).sort((a, b) => b[1] - a[1]);
+      renderShippingChart(
+        shipEntries.map((x) => x[0]),
+        shipEntries.map((x) => x[1])
+      );
+    }
+
+    // =========================================================================
+    // 9. RENDER 4 CHARTS (PRECISION LAYOUT, NO CLIPPING, NO OVERLAP)
+    // =========================================================================
+    function renderMonthChart(labels, values) {
+      const ctx = document.getElementById('chartBulan').getContext('2d');
+      if (chartBulan) chartBulan.destroy();
+
+      chartBulan = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Total Penjualan',
+            data: values,
+            backgroundColor: '#C46A4A',
+            hoverBackgroundColor: '#A55235',
+            borderRadius: 6,
+            maxBarThickness: 44
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { top: 26, right: 10, left: 4, bottom: 0 }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#2F241D',
+              padding: 10,
+              callbacks: {
+                label: (ctx) => ' ' + formatRupiah(ctx.parsed.y)
+              }
+            },
+            datalabels: {
+              anchor: 'end',
+              align: 'end',
+              offset: 2,
+              color: '#3A2B22',
+              font: { family: 'Plus Jakarta Sans', weight: '700', size: 10.5 },
+              formatter: (val) => (val > 0 ? formatCompactRupiah(val) : '')
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: {
+                color: '#5A4A40',
+                font: { family: 'Plus Jakarta Sans', weight: '600', size: 11 }
+              }
+            },
+            y: {
+              beginAtZero: true,
+              grace: '15%',
+              grid: { color: '#EFE6DA' },
+              border: { display: false },
+              ticks: {
+                color: '#8C7A6E',
+                font: { family: 'Plus Jakarta Sans', size: 10 },
+                maxTicksLimit: 5,
+                callback: (val) => formatCompactRupiah(val)
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderCategoryChart(labels, values) {
+      const ctx = document.getElementById('chartKategori').getContext('2d');
+      if (chartKategori) chartKategori.destroy();
+
+      chartKategori = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Total Penjualan',
+            data: values,
+            backgroundColor: ['#C46A4A', '#D99B43', '#6F8268'],
+            borderRadius: 6,
+            maxBarThickness: 32
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { top: 6, right: 78, left: 4, bottom: 0 }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#2F241D',
+              padding: 10,
+              callbacks: {
+                label: (ctx) => ' ' + formatRupiah(ctx.parsed.x)
+              }
+            },
+            datalabels: {
+              anchor: 'end',
+              align: 'end',
+              offset: 5,
+              color: '#3A2B22',
+              font: { family: 'Plus Jakarta Sans', weight: '700', size: 10.5 },
+              formatter: (val) => (val > 0 ? formatCompactRupiah(val) : '')
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              grace: '15%',
+              grid: { color: '#EFE6DA' },
+              border: { display: false },
+              ticks: {
+                color: '#8C7A6E',
+                font: { family: 'Plus Jakarta Sans', size: 10 },
+                maxTicksLimit: 4,
+                callback: (val) => formatCompactRupiah(val)
+              }
+            },
+            y: {
+              grid: { display: false },
+              ticks: {
+                color: '#3A2B22',
+                font: { family: 'Plus Jakarta Sans', weight: '600', size: 11 }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderProvinceChart(labels, values) {
+      const ctx = document.getElementById('chartProvinsi').getContext('2d');
+      if (chartProvinsi) chartProvinsi.destroy();
+
+      const total = values.reduce((a, b) => a + b, 0);
+
+      chartProvinsi = new Chart(ctx, {
+        type: 'pie',
+        data: {
+          labels,
+          datasets: [{
+            data: values,
+            backgroundColor: labels.map((_, i) => WARM_PALETTE[i % WARM_PALETTE.length]),
+            borderColor: '#FFFFFF',
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { top: 4, right: 8, left: 8, bottom: 4 }
+          },
+          plugins: {
+            legend: {
+              position: 'right',
+              labels: {
+                boxWidth: 11,
+                boxHeight: 11,
+                padding: 12,
+                color: '#3A2B22',
+                font: { family: 'Plus Jakarta Sans', weight: '600', size: 11 }
+              }
+            },
+            tooltip: {
+              backgroundColor: '#2F241D',
+              padding: 10,
+              callbacks: {
+                label: (ctx) => {
+                  const val = ctx.parsed;
+                  const pct = total > 0 ? ((val / total) * 100).toFixed(1).replace('.', ',') : '0,0';
+                  return ' ' + ctx.label + ': ' + formatRupiah(val) + ' (' + pct + '%)';
+                }
+              }
+            },
+            datalabels: {
+              color: '#FFFFFF',
+              font: { family: 'Plus Jakarta Sans', weight: '700', size: 11 },
+              formatter: (val) => {
+                if (!total || val <= 0) return '';
+                const pct = (val / total) * 100;
+                return pct >= 4 ? pct.toFixed(1).replace('.', ',') + '%' : '';
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderShippingChart(labels, values) {
+      const ctx = document.getElementById('chartPengiriman').getContext('2d');
+      if (chartPengiriman) chartPengiriman.destroy();
+
+      const total = values.reduce((a, b) => a + b, 0);
+
+      chartPengiriman = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels,
+          datasets: [{
+            data: values,
+            backgroundColor: ['#5A4335', '#C46A4A', '#D99B43', '#6F8268', '#E2B887'],
+            borderColor: '#FFFFFF',
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '52%',
+          layout: {
+            padding: { top: 4, right: 8, left: 8, bottom: 4 }
+          },
+          plugins: {
+            legend: {
+              position: 'right',
+              labels: {
+                boxWidth: 11,
+                boxHeight: 11,
+                padding: 12,
+                color: '#3A2B22',
+                font: { family: 'Plus Jakarta Sans', weight: '600', size: 11 }
+              }
+            },
+            tooltip: {
+              backgroundColor: '#2F241D',
+              padding: 10,
+              callbacks: {
+                label: (ctx) => {
+                  const val = ctx.parsed;
+                  const pct = total > 0 ? ((val / total) * 100).toFixed(1).replace('.', ',') : '0,0';
+                  return ' ' + ctx.label + ': ' + formatRupiah(val) + ' (' + pct + '%)';
+                }
+              }
+            },
+            datalabels: {
+              color: '#FFFFFF',
+              font: { family: 'Plus Jakarta Sans', weight: '700', size: 11 },
+              formatter: (val) => {
+                if (!total || val <= 0) return '';
+                const pct = (val / total) * 100;
+                return pct >= 4 ? pct.toFixed(1).replace('.', ',') + '%' : '';
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 10. LOAD DATA DARI GOOGLE SHEETS CSV (AUTO-UPDATE)
+    // =========================================================================
+    async function loadData() {
+      const isPlaceholder = !CSV_URL || CSV_URL === 'PASTE_URL_CSV_GOOGLE_SHEET_DISINI';
+
+      if (isPlaceholder) {
+        allData = generateDemoData();
+        setStatus('demo', 'Mode Preview (Isi CSV_URL)');
+        renderMonthSlicer();
+        renderCitySlicer();
+        updateDashboard();
+        return;
+      }
+
+      setStatus('demo', 'Mengambil data...');
+      try {
+        const sep = CSV_URL.includes('?') ? '&' : '?';
+        const urlWithCacheBust = CSV_URL + sep + '_ts=' + Date.now();
+        const res = await fetch(urlWithCacheBust, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const csvText = await res.text();
+        const parsed = parseCSV(csvText);
+        if (!parsed.length) throw new Error('CSV kosong atau format header tidak sesuai');
+
+        allData = parsed;
+        const now = new Date();
+        const jam = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        setStatus('live', 'Live Google Sheets • ' + jam);
+        renderMonthSlicer();
+        renderCitySlicer();
+        updateDashboard();
+      } catch (err) {
+        console.error('Gagal memuat CSV Google Sheets:', err);
+        setStatus('error', 'Gagal memuat CSV (cek izin publikasi)');
+      }
+    }
+
+    // =========================================================================
+    // 11. EVENT LISTENERS
+    // =========================================================================
+    document.getElementById('clearBulan').addEventListener('click', () => {
+      selectedMonths.clear();
+      renderMonthSlicer();
+      updateDashboard();
+    });
+
+    document.getElementById('clearKota').addEventListener('click', () => {
+      selectedCities.clear();
+      renderCitySlicer();
+      updateDashboard();
+    });
+
+    document.getElementById('kotaSearch').addEventListener('input', (e) => {
+      citySearchQuery = e.target.value;
+      renderCitySlicer();
+    });
+
+    document.getElementById('btnRefresh').addEventListener('click', () => {
+      loadData();
+    });
+
+    // Jalankan saat halaman dimuat
+    loadData();
+  </script>
+</body>
+</html>
