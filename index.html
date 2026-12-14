@@ -53,28 +53,27 @@
 
     .stage {
       width: 100%;
-      min-height: 100vh;
+      min-height: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 12px;
+      padding: 6px;
     }
 
-    /* Landscape 16:9 Container */
+    /* Landscape 16:9 Container (Responsif untuk Google Sites & Full Screen) */
     .dashboard-frame {
       width: 100%;
       max-width: 1440px;
       aspect-ratio: 16 / 9;
-      min-width: 1024px;
-      min-height: 576px;
+      min-height: 540px;
       background: linear-gradient(160deg, #FCF9F4 0%, #F4ECE1 100%);
       border: 1px solid var(--border-warm);
-      border-radius: 18px;
-      box-shadow: 0 12px 36px rgba(64, 44, 30, 0.10);
-      padding: 16px 18px;
+      border-radius: 16px;
+      box-shadow: 0 10px 28px rgba(64, 44, 30, 0.09);
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       overflow: hidden;
     }
 
@@ -116,18 +115,23 @@
     }
 
     .header h1 {
-      font-size: clamp(18px, 1.55vw, 22px);
+      font-size: clamp(14px, 1.5vw, 22px);
       font-weight: 800;
       color: var(--text-primary);
       letter-spacing: -0.02em;
       line-height: 1.2;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .header-subtitle {
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--text-secondary);
       margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .header-right {
@@ -192,8 +196,8 @@
       flex: 1;
       min-height: 0;
       display: grid;
-      grid-template-columns: 220px 1fr;
-      gap: 14px;
+      grid-template-columns: clamp(155px, 17%, 215px) 1fr;
+      gap: 10px;
     }
 
     /* Left Sidebar (Slicers) */
@@ -383,7 +387,7 @@
       border: 1px solid var(--border-warm);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-card);
-      padding: 12px 16px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -420,7 +424,7 @@
     }
 
     .scorecard-value {
-      font-size: clamp(17px, 1.65vw, 24px);
+      font-size: clamp(13px, 1.55vw, 23px);
       font-weight: 800;
       color: var(--text-primary);
       letter-spacing: -0.02em;
@@ -659,7 +663,7 @@
         return sign + 'Rp ' + (abs / 1e12).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' T';
       }
       if (abs >= 1e9) {
-        return sign + 'Rp ' + (abs / 1e9).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' M';
+        return sign + 'Rp ' + (abs / 1e9).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' M';
       }
       if (abs >= 1e6) {
         return sign + 'Rp ' + (abs / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' Jt';
@@ -1042,7 +1046,7 @@
               align: 'end',
               offset: 2,
               color: '#3A2B22',
-              font: { family: 'Plus Jakarta Sans', weight: '700', size: 10.5 },
+              font: { family: 'Plus Jakarta Sans', weight: '700', size: 9.5 },
               formatter: (val) => (val > 0 ? formatCompactRupiah(val) : '')
             }
           },
@@ -1092,7 +1096,7 @@
           responsive: true,
           maintainAspectRatio: false,
           layout: {
-            padding: { top: 6, right: 78, left: 4, bottom: 0 }
+            padding: { top: 6, right: 64, left: 4, bottom: 0 }
           },
           plugins: {
             legend: { display: false },
@@ -1106,16 +1110,16 @@
             datalabels: {
               anchor: 'end',
               align: 'end',
-              offset: 5,
+              offset: 4,
               color: '#3A2B22',
-              font: { family: 'Plus Jakarta Sans', weight: '700', size: 10.5 },
+              font: { family: 'Plus Jakarta Sans', weight: '700', size: 10 },
               formatter: (val) => (val > 0 ? formatCompactRupiah(val) : '')
             }
           },
           scales: {
             x: {
               beginAtZero: true,
-              grace: '15%',
+              grace: '20%',
               grid: { color: '#EFE6DA' },
               border: { display: false },
               ticks: {
